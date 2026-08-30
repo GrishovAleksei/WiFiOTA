@@ -1,38 +1,24 @@
 #include "WiFiOTA.h"
 #include <WiFiS3.h>
 #include <ArduinoOTA.h>
-#include <InternalStorage.h>
-
-#ifndef SECRET_SSID
-  #define SECRET_SSID ""
-#endif
-
-#ifndef SECRET_PASS
-  #define SECRET_PASS ""
-#endif
-
-#ifndef WiFiOTA_PASSWORD
-  #define WiFiOTA_PASSWORD ""
-#endif
 
 namespace WiFiOTA {
 
-bool begin() {
-  WiFi.begin(SECRET_SSID, SECRET_PASS);
+bool begin(
+	const char* ssid,
+  const char* wifiPassword,
+  const char* otaPassword
+) {
+	WiFi.setTimeout(10000);
 
   Serial.print("Connecting to WiFi");
 
-  unsigned long start = millis();
+  int status = WiFi.begin(ssid, wifiPassword);
 
-  while (WiFi.status() != WL_CONNECTED) {
-    delay(500);
-    Serial.print(".");
-
-    if (millis() - start > 30000) {
-      Serial.println();
-      Serial.println("WiFi connection failed");
-      return false;
-    }
+  if (status != WL_CONNECTED) {
+    Serial.println();
+    Serial.println("WiFi connection failed");
+    return false;
   }
 
   Serial.println();
@@ -44,7 +30,7 @@ bool begin() {
   ArduinoOTA.begin(
     WiFi.localIP(),
     "UNO-R4-WIFI",
-    WiFiOTA_PASSWORD,
+    otaPassword,
     InternalStorage
   );
 
@@ -54,11 +40,16 @@ bool begin() {
 }
 
 void handle() {
-  ArduinoOTA.poll();
+  if (WiFi.status() == WL_CONNECTED) {
+    ArduinoOTA.poll();
+  }
 }
 
 bool connected() {
   return WiFi.status() == WL_CONNECTED;
 }
 
+IPAddress localIP() {
+  return WiFi.localIP();
+}
 }
