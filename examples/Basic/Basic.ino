@@ -2,7 +2,7 @@
 #include <WiFiOTA.h>
 
 void setup() {
-  WiFiOTA::begin();
+  WiFiOTA::begin(SECRET_SSID, SECRET_PASS, WiFiOTA_PASSWORD);
 }
 
 void loop() {
